@@ -153,18 +153,18 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
       <label for="B"><span class="simple-only">税前年终奖</span><span class="expert-only">全年一次性奖金 B</span> <span class="hint">元</span></label>
       <input type="number" id="B" value="18000" min="0" step="0.01">
       <div class="period">
-        <label for="S"><span class="simple-only">税前工资等收入</span><span class="expert-only">其他综合所得收入额 S</span> <span class="hint">不含这笔奖金，元</span></label>
+        <label for="S"><span class="simple-only">税前工资等收入</span><span class="expert-only">其他综合所得收入额 S</span> <span class="hint">不含这笔奖金 · <span id="incomeUnit">元／年</span></span></label>
         <select id="incomePeriod" aria-label="收入填写口径"><option value="year">按年填</option><option value="month">按月填</option></select>
       </div>
       <p class="plain simple-only">只有工资就填税前工资。有劳务费、稿费等，请看详细版的「口径说明」。</p>
-      <input type="number" id="S" value="80000" min="0" step="0.01">
+      <input type="number" id="S" value="80000" min="0" step="0.01"><p class="dnote" id="incomeAnnual" hidden></p>
       <div class="period">
-        <label for="deductionPeriod">扣除项目 <span class="hint">元 · 分项填写</span></label>
+        <label for="deductionPeriod">扣除项目 <span class="hint"><span id="deductionUnit">元／年</span> · 分项填写</span></label>
         <select id="deductionPeriod"><option value="year">按年填</option><option value="month">按月填</option></select>
       </div>
       <p class="plain">按月请填月均金额，工具会乘以 12。金额每月不一样时，可以直接填全年合计。</p>
       <div class="krow"><label class="lab" for="K1">专项扣除</label><input type="number" id="K1" value="0" min="0" step="0.01" aria-describedby="K1help"></div>
-      <p class="dnote" id="K1help">看工资条，填符合规定的个人缴费合计：养老、医疗、失业保险和住房公积金。单位缴的部分不用填。</p>
+      <p class="dnote" id="K1help">从工资条找个人缴费金额。可以直接填合计，也可以展开下方逐项填写。</p>
       <details>
         <summary>分别填写三险一金</summary>
         <p id="partsPeriod">以下金额跟随扣除项目的「按月／按年」设置。</p>
@@ -176,8 +176,8 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
         <span id="partsStatus" role="status"></span>
       </details>
       <div class="krow"><label class="lab" for="K2">专项附加扣除</label><input type="number" id="K2" value="0" min="0" step="0.01" aria-describedby="K2help"></div>
-      <p class="dnote" id="K2help">子女教育、租房、赡养老人等，按自己符合条件的可扣金额填写。可以在个税 App 核对。</p>
-      <div class="krow"><label class="lab" for="K3">其他扣除<i>年金个人缴费、个人养老金、商业健康险等</i></label><input type="number" id="K3" value="0" min="0" step="0.01"></div>
+      <p class="dnote" id="K2help">在个税 App 核对专项附加扣除金额，例如子女教育、租房和赡养老人，再填合计。</p>
+      <div class="krow"><label class="lab" for="K3">其他扣除<i>填符合条件的扣除合计，例如企业年金个人缴费、个人养老金和商业健康险。没有就留 0。</i></label><input type="number" id="K3" value="0" min="0" step="0.01"></div>
       <div class="ksum">全年扣除合计 ＝ 专项 <b id="Ks1">0.00</b> ＋ 附加 <b id="Ks2">0.00</b> ＋ 其他 <b id="Ks3">0.00</b> ＝ <b id="Ksum">0.00</b> 元</div>
       <div class="simple-only"><p class="plain">算工资的税时，会先减去每年 60,000 元和你上面填的扣除额。要改这项设置，请切换到详细版。</p></div>
       <div class="expert-only">
@@ -208,9 +208,10 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
     <div id="dWarn"></div>
     <div class="verdict" id="tax-result" role="status">
       <div class="k">测算结果</div>
-      <div class="v" id="verdict">—</div>
-      <div class="d" id="verdictDesc">请输入数据</div>
-      <div style="margin-top:8px" class="saving" id="saving"></div>
+      <div class="v expert-only" id="verdict">—</div>
+      <div class="v simple-only" id="plainVerdict"></div>
+      <div class="d expert-only" id="verdictDesc">请输入数据</div>
+      <div style="margin-top:8px" class="saving expert-only" id="saving"></div>
     </div>
 
     <section class="tax-visual" aria-labelledby="tax-visual-title">
@@ -337,6 +338,14 @@ function render(){
   const D=Math.max(0,Number(document.getElementById('D').value)||0);
   const r=calc(B,S,K,D);
   const money=value=>fmt(value)+' 元';
+  document.getElementById('incomeUnit').textContent=incomeMonthly?'元／月':'元／年';
+  document.getElementById('deductionUnit').textContent=deductionsMonthly?'元／月':'元／年';
+  const annualIncome=document.getElementById('incomeAnnual');
+  annualIncome.hidden=!incomeMonthly;
+  annualIncome.textContent='折合全年收入 '+money(S);
+  document.getElementById('plainVerdict').textContent=r.gap===0
+    ? '两种方式全年交税一样多'
+    : (r.A<r.Bb?'奖金分开算':'奖金并入收入一起算')+'，全年少交 '+money(r.gap);
   const conversions=[];
   if(incomeMonthly) conversions.push('全年收入 = '+money(enteredIncome)+' × 12 = '+money(S));
   if(deductionsMonthly) conversions.push('全年扣除 = '+money(enteredDeductions.reduce((sum,amount)=>sum+amount,0))+' × 12 = '+money(K));
