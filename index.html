@@ -156,7 +156,7 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
         <label for="S"><span class="simple-only">税前工资等收入</span><span class="expert-only">其他综合所得收入额 S</span> <span class="hint">不含这笔奖金 · <span id="incomeUnit">元／年</span></span></label>
         <select id="incomePeriod" aria-label="收入填写口径"><option value="year">按年填</option><option value="month">按月填</option></select>
       </div>
-      <p class="plain simple-only">只有工资就填税前工资。有劳务费、稿费等，请看详细版的「口径说明」。</p>
+      <p class="plain simple-only">只有工资就填税前工资。按月时填全年月均金额；收入不均时建议直接填全年合计。有劳务费、稿费等，请看详细版的「口径说明」。</p>
       <input type="number" id="S" value="80000" min="0" step="0.01"><p class="dnote" id="incomeAnnual" hidden></p>
       <div class="period">
         <label for="deductionPeriod">扣除项目 <span class="hint"><span id="deductionUnit">元／年</span> · 分项填写</span></label>
@@ -179,17 +179,17 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
       <p class="dnote" id="K2help">在个税 App 核对专项附加扣除金额，例如子女教育、租房和赡养老人，再填合计。</p>
       <div class="krow"><label class="lab" for="K3">其他扣除<i>填符合条件的扣除合计，例如企业年金个人缴费、个人养老金和商业健康险。没有就留 0。</i></label><input type="number" id="K3" value="0" min="0" step="0.01"></div>
       <div class="ksum">全年扣除合计 ＝ 专项 <b id="Ks1">0.00</b> ＋ 附加 <b id="Ks2">0.00</b> ＋ 其他 <b id="Ks3">0.00</b> ＝ <b id="Ksum">0.00</b> 元</div>
-      <div class="simple-only"><p class="plain">算工资的税时，会先减去每年 60,000 元和你上面填的扣除额。要改这项设置，请切换到详细版。</p></div>
+      <div class="simple-only"><p class="plain">算税时，会先减去当前的基本减除费用 <span id="simpleD">60,000.00 元</span>和上面填的扣除额。查看这项参数可切换到详细版。</p></div>
       <div class="expert-only">
       <label for="D">基本减除费用 D <span class="hint">元/年 · 法定标准，默认锁定</span></label>
       <div class="locked">
         <input type="number" id="D" value="60000" min="0" step="0.01" disabled>
         <button type="button" id="Dtoggle" onclick="toggleD()">高级</button>
       </div>
-      <p class="dnote" id="Dnote">居民个人 2026 年度固定为 60,000 元/年，已锁定，无需修改。</p>
+      <p class="dnote" id="Dnote">居民个人年度测算按 60,000 元/年，当前已锁定。</p>
       </div>
       <div class="examples">
-        <button onclick="setExample(18000,80000,0)">官方案例</button>
+        <button onclick="setExample(18000,80000,0)">基础示例</button>
         <button onclick="setExample(30000,50000,0)">扣除未用尽</button>
         <button onclick="setExample(37000,200000,0)">跳档盲区</button>
         <button onclick="setExample(60000,300000,30000,24000,6000)">高收入</button>
@@ -199,7 +199,7 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
       <h2>口径说明</h2>
       <p style="font-size:12.5px;color:var(--muted);margin:0">
       S 填「收入额」而非「收入」：工资薪金按全额；劳务报酬、特许权使用费按收入的 80%；稿酬按 80%×70%＝56%。<br><br>
-      单独计税时，未用尽的 6 万元和各项扣除<strong>不能</strong>结转给奖金；这是低收入者合并计税更划算的原因。
+      单独计税时，未用尽的 6 万元和各项扣除<strong>不能</strong>结转给奖金；因此并入综合所得可能更划算，仍应比较两种方式的全年总税负。
       </p>
     </div>
   </div>
@@ -264,11 +264,11 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
   <div class="inner">
     <p><strong>方案 A（单独计税）：</strong></p>
     <p><span class="formula">应纳税额 = B × 适用税率 − 速算扣除数</span></p>
-    <p><span class="formula">T_A = (B × 税率 − 速算扣除数) + f(max(S − 60000 − K, 0))</span></p>
+    <p><span class="formula">T_A = (B × 税率 − 速算扣除数) + f(max(S − D − K, 0))</span></p>
     <p>计税基数是<strong>全额奖金 B，不除以 12</strong>。只有「确定适用哪一档税率、哪一个速算扣除数」这一步，才按 B÷12 的数额去对月度税率表的档；对完档后，乘税率用的仍是全额 B。</p>
     <p><strong>方案 B（并入综合所得）：</strong></p>
-    <p><span class="formula">T_B = f(max(S + B − 60000 − K, 0))</span>，其中 <span class="formula">f(y) = y × 年度税率(y) − 年度速算扣除数(y)</span></p>
-    <p>两方案都算<strong>全年总税负</strong>再比较，不能只比奖金那一部分税。</p>
+    <p><span class="formula">T_B = f(max(S + B − D − K, 0))</span>，其中 <span class="formula">f(y) = y × 年度税率(y) − 年度速算扣除数(y)</span></p>
+    <p>D 为页面填入的年度基本减除费用。两方案都算<strong>全年总税负</strong>再比较，不能只比奖金那一部分税。</p>
     <div class="rates">
       <div><h3>奖金单独计税适用税率表（按月均金额分档）</h3>
       <table><thead><tr><th>月均金额（元）</th><th>税率</th><th>速算扣除数</th></tr></thead><tbody id="rateM"></tbody></table>
@@ -294,7 +294,7 @@ body[data-view="simple"] .expert-only,body[data-view="detail"] .simple-only{disp
 
 <footer>
   零依赖单文件工具 · 双击本文件用浏览器打开即可使用 · 数据仅在本机浏览器内计算，不上传<br>
-  内置自检覆盖 4 组官方口径与边界案例，点击右上角「运行内置自检」可复核计算结果。
+  内置自检覆盖 6 组计税和边界案例，点击右上角「运行内置自检」可复核计算结果。
 </footer>
 </div>
 
@@ -307,7 +307,7 @@ const pct=x=>(x*100).toFixed(0)+'%';
 function lookup(base,t){for(const row of t){if(base<=row[0])return [row[1],row[2]];}return [t[t.length-1][1],t[t.length-1][2]];}
 function annualTax(y){if(y<=0)return 0;const [r,q]=lookup(y,ANNUAL);return r2(y*r-q);}
 function bonusTax(B){if(B<=0)return [0,0,0];const [r,q]=lookup(B/12,MONTHLY);return [r2(B*r-q),r,q];}
-function cliffs(B){const out=[];for(let i=0;i<MONTHLY.length-1;i++){const [cap,rate,q]=MONTHLY[i];const point=cap*12;const [nr,nq]=[MONTHLY[i+1][1],MONTHLY[i+1][2]];const net=point-(point*rate-q);const th=(net-nq)/(1-nr);if(B>point&&B<th)out.push({point,th,rate:rate,nr});}return out;}
+function cliffs(B){const out=[];for(let i=0;i<MONTHLY.length-1;i++){const [cap,rate,q]=MONTHLY[i];const point=cap*12;const [nr,nq]=[MONTHLY[i+1][1],MONTHLY[i+1][2]];const net=point-(point*rate-q);const th=(net-nq)/(1-nr);if(B>point&&r2(B-bonusTax(B)[0])<r2(point-bonusTax(point)[0]))out.push({point,th,rate:rate,nr});}return out;}
 function calc(B,S,K,D){
   const [tB,mr,mq]=bonusTax(B);
   const otherTaxable=Math.max(S-D-K,0), tOther=annualTax(otherTaxable);
@@ -338,6 +338,7 @@ function render(){
   const D=Math.max(0,Number(document.getElementById('D').value)||0);
   const r=calc(B,S,K,D);
   const money=value=>fmt(value)+' 元';
+  document.getElementById('simpleD').textContent=money(D);
   document.getElementById('incomeUnit').textContent=incomeMonthly?'元／月':'元／年';
   document.getElementById('deductionUnit').textContent=deductionsMonthly?'元／月':'元／年';
   const annualIncome=document.getElementById('incomeAnnual');
@@ -386,10 +387,10 @@ function render(){
   document.getElementById('m7').textContent=fmt(K)+' 元';
   const c=r.cliffs;
   document.getElementById('cliff').innerHTML=c.length?
-    '<div class="warn"><strong>跳档盲区提示</strong>奖金 '+fmt(B)+' 元落在 ('+fmt(c[0].point)+', '+fmt(c[0].th)+') 区间内：超过 '+fmt(c[0].point)+' 元临界点后按 '+pct(c[0].nr)+' 计税，且速算扣除数只扣一次，税后奖金反而低于临界点处。此提示仅比较单独计税时的奖金税后金额。</div>':'';
+    '<div class="warn"><strong>仅单独计税：跳档提示</strong>按单独计税方式，这笔奖金扣除奖金税后，低于 '+fmt(c[0].point)+' 元临界点处的税后金额。并入综合所得不适用这条提示。比较不同奖金金额时，请分别比较两种方式的全年税负和税后到手额，不要只凭跳档提示调低奖金。</div>':'';
 
   document.getElementById('dWarn').innerHTML = Math.abs(D-60000)>0.005
-    ? '<div class="warn"><strong>已改用非标准基本减除费用</strong>当前 D＝'+fmt(D)+' 元，而居民个人 2026 年度法定标准为 60,000 元/年。结果仅适用于纳税年度不完整等特殊情形，不能用于常规年度测算，请确认后再用。</div>'
+    ? '<div class="warn"><strong>已改用非标准基本减除费用</strong>当前 D＝'+fmt(D)+' 元，而居民个人 2026 年度法定标准为 60,000 元/年。这是自定义参数下的情景测算，不代表适用的申报口径。常规年度请使用 60,000 元。</div>'
     : '';
 }
 function setExample(b,s,k1,k2,k3){
@@ -400,26 +401,32 @@ function setExample(b,s,k1,k2,k3){
   document.getElementById('K1').value=k1||0;
   document.getElementById('K2').value=k2||0;
   document.getElementById('K3').value=k3||0;
+  const d=document.getElementById('D');
+  if(!d.disabled){toggleD(false);}else{d.value=60000;}
+  for(const id of ['pension','medical','unemployment','housingFund']) document.getElementById(id).value='';
+  document.getElementById('partsStatus').textContent='';
   render();
 }
-function toggleD(){
+function toggleD(shouldRender=true){
   const el=document.getElementById('D'), btn=document.getElementById('Dtoggle'), note=document.getElementById('Dnote');
   const unlock=el.disabled;
   el.disabled=!unlock;
   btn.textContent=unlock?'恢复锁定':'高级';
   if(unlock){
-    note.textContent='高级参数已解锁：仅当纳税年度不完整时（如年中离境、死亡、无住所个人由居民转为非居民）按实际月份×5,000 元计算，方与政策一致；常规年度请点「恢复锁定」回到 60,000 元。';
+    note.textContent='高级参数仅供情景测算。居民个人年度综合所得减除费用为 60,000 元，不能因为只工作了几个月就按月折减。常规年度请点「恢复锁定」。';
   }else{
     el.value=60000;
-    note.textContent='居民个人 2026 年度固定为 60,000 元/年，已锁定，无需修改。';
+    note.textContent='居民个人年度测算按 60,000 元/年，当前已锁定。';
   }
-  render();
+  if(shouldRender)render();
 }
 function runSelfCheck(){
   const cases=[
-    {n:'官方案例 18000/80000',f:()=>{const r=calc(18000,80000,0,60000);return r.A===1140&&r.Bb===1280&&r.rec==='单独计税';}},
+    {n:'基础示例 18000/80000',f:()=>{const r=calc(18000,80000,0,60000);return r.A===1140&&r.Bb===1280&&r.rec==='单独计税';}},
     {n:'扣除未用尽 30000/50000',f:()=>{const r=calc(30000,50000,0,60000);return r.A===900&&r.Bb===600&&r.rec.startsWith('并入');}},
     {n:'跳档盲区 37000',f:()=>cliffs(37000).length===1&&Math.abs(cliffs(37000)[0].th-38566.6666667)<0.01},
+    {n:'比较不同奖金金额',f:()=>{const h=calc(37000,60000,0,60000),l=calc(36000,60000,0,60000);return h.A===3490&&h.Bb===1180&&l.Bb===1080&&r2((h.B-Math.min(h.A,h.Bb))-(l.B-Math.min(l.A,l.Bb)))===900;}},
+    {n:'跳档到手金额按分比较',f:()=>cliffs(36000).length===0&&cliffs(36000.01).length===1&&cliffs(38566.66).length===1&&cliffs(38566.67).length===0},
     {n:'税率表边界',f:()=>annualTax(36000)===1080&&annualTax(36001)===1080.1&&bonusTax(36000)[0]===1080&&bonusTax(36001)[0]===3390.1}
   ];
   const res=cases.map(c=>{let ok=false;try{ok=c.f()}catch(e){}return [c.n,ok]});
